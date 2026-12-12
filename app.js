@@ -234,7 +234,7 @@ function authView(mode = "signin") {
     ${up ? `<label>First name<input type="text" name="firstName" autocomplete="given-name" placeholder="First name" required></label>
     <label>Last name<input type="text" name="lastName" autocomplete="family-name" placeholder="Last name" required></label>` : ""}
     <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
-    <label>Password<input type="password" name="pw" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" placeholder="${up ? "At least 6 characters" : "Enter your password"}" required></label>
+    <label>Password<input type="password" name="pw" autocomplete="${up ? "new-password" : "current-password"}" minlength="${up ? "8" : "6"}" placeholder="${up ? "8+ characters and one symbol" : "Enter your password"}" required></label>
     <div class="fb bad" id="err" aria-live="polite" hidden></div>
     <button class="btn auth-submit">${up ? "Create account" : "Sign in"} <span aria-hidden="true">→</span></button>
     <p class="auth-alt">${up ? `Already have an account? <a href="#/signin">Sign in</a>` : `New to Cloud Basics? <a href="#/signup">Create an account</a>`}</p>
@@ -257,10 +257,13 @@ function authView(mode = "signin") {
     topics.querySelectorAll('.topic-bubble[aria-expanded="true"]').forEach(button => button.setAttribute("aria-expanded", "false"));
   });
   const err = m => { const e = $("#err"); e.textContent = m; e.hidden = false; };
-  const msg = c => ({ "auth/invalid-credential": "That email and password do not match.", "auth/email-already-in-use": "An account with that email already exists. Sign in instead.", "auth/weak-password": "Use a password with at least 6 characters.", "auth/invalid-email": "Enter a valid email address.", "auth/missing-password": "Enter your password." }[c] || "Something went wrong. Try again.");
+  const msg = c => ({ "auth/invalid-credential": "That email and password do not match.", "auth/email-already-in-use": "An account with that email already exists. Sign in instead.", "auth/weak-password": "Use at least 8 characters and at least one special character.", "auth/invalid-email": "Enter a valid email address.", "auth/missing-password": "Enter your password." }[c] || "Something went wrong. Try again.");
   $("#auth").addEventListener("submit", async e => {
     e.preventDefault();
     const f = new FormData(e.target), email = f.get("email").trim(), pw = f.get("pw");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Enter a valid email address with a domain ending, such as name@example.com.");
+    if (up && pw.length < 8) return err("Use a password with at least 8 characters.");
+    if (up && !/[\p{P}\p{S}]/u.test(pw)) return err("Add at least one special character to your password.");
     try {
       if (up) {
         const firstName = f.get("firstName").trim(), lastName = f.get("lastName").trim();
