@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, getDocs, query, orderBy, limit, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { STACK, PRETEST_QUIZ, POSTTEST_QUIZ, QUIZ_PAIRS, QUIZ_VERSION, LESSONS, SCENARIOS, REFLECTION_PROMPTS, CLOUD_LANDSCAPE, COURSE_SOURCES, QUESTION_METHOD } from "./content.js";
@@ -231,6 +231,8 @@ function authView(mode = "signin") {
       <h2>${up ? "Create your account" : "Sign in to continue"}</h2>
       <p class="hint">${up ? "Save your learning progress and return anytime." : "Your lessons and progress are saved to your account."}</p>
     ${configured ? "" : `<p class="fb bad">Firebase is not configured yet. Add your keys to firebase-config.js.</p>`}
+    ${up ? `<label>First name<input type="text" name="firstName" autocomplete="given-name" placeholder="First name" required></label>
+    <label>Last name<input type="text" name="lastName" autocomplete="family-name" placeholder="Last name" required></label>` : ""}
     <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
     <label>Password<input type="password" name="pw" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" placeholder="${up ? "At least 6 characters" : "Enter your password"}" required></label>
     <div class="fb bad" id="err" aria-live="polite" hidden></div>
@@ -259,7 +261,17 @@ function authView(mode = "signin") {
   $("#auth").addEventListener("submit", async e => {
     e.preventDefault();
     const f = new FormData(e.target), email = f.get("email").trim(), pw = f.get("pw");
-    try { await (up ? createUserWithEmailAndPassword : signInWithEmailAndPassword)(auth, email, pw); }
+    try {
+      if (up) {
+        const firstName = f.get("firstName").trim(), lastName = f.get("lastName").trim();
+        const credential = await createUserWithEmailAndPassword(auth, email, pw);
+        await updateProfile(credential.user, { displayName: `${firstName} ${lastName}` });
+        user = credential.user;
+        route();
+      } else {
+        await signInWithEmailAndPassword(auth, email, pw);
+      }
+    }
     catch (x) { err(msg(x.code)); }
   });
   $("#reset")?.addEventListener("click", async e => {
@@ -271,6 +283,7 @@ function authView(mode = "signin") {
 }
 
 function dashboardView() {
+  const firstName = user.displayName?.trim().split(/\s+/)[0];
   const lessonsDone = LESSONS.filter(l => data.lessons[l.id]?.done).length;
   const answered = SCENARIOS.filter(s => data.scenarios[s.id]);
   const right = answered.filter(s => data.scenarios[s.id].choice === s.answer).length;
@@ -313,7 +326,7 @@ function dashboardView() {
   ];
   view(`<section class="dashboard-page">
     <div class="dashboard-welcome">
-      <div><p class="eyebrow">Your learning space</p><h1>Welcome back</h1><p class="dashboard-email">${esc(user.email)} <span>·</span> Your progress saves automatically</p></div>
+      <div><p class="eyebrow">Your learning space</p><h1>Welcome back${firstName ? `, ${esc(firstName)}` : ""}</h1><p class="dashboard-email">${esc(user.email)} <span>·</span> Your progress saves automatically</p></div>
       <div class="dashboard-progress"><div class="row"><span>Course progress</span><b>${progress}%</b></div><progress aria-label="Course progress" max="${stepsTotal}" value="${stepsDone}"></progress><span class="hint">${stepsDone} of ${stepsTotal} activities complete</span></div>
     </div>
     <nav class="learning-journey" aria-label="Learning journey"><ol>${journey.map((step, index) => {
@@ -350,7 +363,7 @@ function privacyView() {
     <p class="eyebrow">Cloud Basics · Data use</p>
     <h1>Privacy and course data</h1>
     <p class="lede">This page explains what this learning project stores and who may access it. It is a project transparency notice, not a formal legal privacy policy.</p>
-    <section class="dashboard-panel"><h2>What is stored</h2><p>Firebase Authentication manages your sign-in account. The course does not store your password in its Firestore progress records. Firestore may store your email, latest pre-test and post-test scores and answers, assessment attempt history, lesson completion, scenario choices and written reasoning, reflection text and ratings, and timestamps.</p></section>
+    <section class="dashboard-panel"><h2>What is stored</h2><p>Firebase Authentication manages your sign-in account, including the name you provide when signing up. The course does not store your password in its Firestore progress records. Firestore may store your email, latest pre-test and post-test scores and answers, assessment attempt history, lesson completion, scenario choices and written reasoning, reflection text and ratings, and timestamps.</p></section>
     <section class="dashboard-panel"><h2>Who can access your course records</h2><p>The application is designed so a signed-in learner can read their own progress. When the rules in <code>firestore.rules</code> are published to the Firebase project, enabled admins can also read learner records for course administration; other learners are denied access by those rules. The project owner manages the Firebase project and admin access.</p></section>
     <section class="dashboard-panel"><h2>Retention and sensitive information</h2><p>Course records are retained in the Firebase project until the project owner removes them. The site does not currently provide a self-service download or delete control. Avoid entering sensitive personal details in answers or reflections. For a class activity, follow your instructor's guidance on voluntary participation and data handling.</p></section>
     <section class="dashboard-panel"><h2>Questions or a data-removal request?</h2><p>Contact the project owner at <a href="mailto:cbrown420@gatech.edu">cbrown420@gatech.edu</a>. Do not send your password or include sensitive information in email.</p></section>

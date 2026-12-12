@@ -95,7 +95,7 @@ main{max-width:1180px;padding:1.4rem 1.25rem 4rem}
 .auth-card h2{font-size:1.8rem;letter-spacing:-.04em}
 .auth-card>.hint{margin:.35rem 0 1.6rem;line-height:1.5}
 .auth-card label{margin-bottom:1.2rem;font-size:.91rem}
-.auth-card input[type=email],.auth-card input[type=password]{height:3rem;margin-top:.45rem;padding:.7rem .85rem;border:1px solid #cfdbd4;border-radius:9px;background:#fbfdfb}
+.auth-card input[type=text],.auth-card input[type=email],.auth-card input[type=password]{height:3rem;margin-top:.45rem;padding:.7rem .85rem;border:1px solid #cfdbd4;border-radius:9px;background:#fbfdfb}
 .auth-card input::placeholder{color:#9aa9a4}
 .auth-card input:focus{border-color:var(--prov);outline:3px solid rgba(34,110,104,.12)}
 .auth-submit{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:.35rem;padding:.85rem 1rem}

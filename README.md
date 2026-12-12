@@ -4,7 +4,7 @@ An introductory cloud-computing course project for CS-6460 Educational Technolog
 
 ## Use the hosted course
 
-Visit **[Cloud-Computing Concepts, Made Clear](https://carlonb25.github.io/cloud-basics/)** to open the course. Create an account with your email address, and sign in. After account creation, Firebase signs you in automatically and the site opens your dashboard.
+Visit **[Cloud-Computing Concepts, Made Clear](https://carlonb25.github.io/cloud-basics/)** to open the course. Create an account with your first name, last name, email address, and password, and sign in. After account creation, Firebase signs you in automatically and the site opens your dashboard with a greeting using your first name.
 
 Each learner can read and update only their own progress. Do not share your password. Course records can include quiz answers, scores, and written reflections. Before creating an account, note that the project owner and enabled admins may review stored course records; avoid entering sensitive personal details. The site includes a **Privacy** page with more detail about stored data, access, and retention.
 
@@ -79,7 +79,7 @@ There is no build command or generated output folder: GitHub Pages serves `index
 
 ### Learner accounts
 
-Learners select **Create an account**, enter their email address and a password, and are signed in after account creation. Their progress is stored in a Firestore document at `users/{uid}`. Learners can access only their own document; never grant learner accounts admin access.
+Learners select **Create an account**, enter their first name, last name, email address, and a password, and are signed in after account creation. Their name is saved to their Firebase Authentication profile; their progress is stored in a Firestore document at `users/{uid}`. Learners can access only their own document; never grant learner accounts admin access.
 
 ### Grant or revoke admin access
 
