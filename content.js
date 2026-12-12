@@ -339,56 +339,89 @@ export const SCENARIOS = [
     options: ["Infrastructure as a Service (IaaS)", "Platform as a Service (PaaS)", "Software as a Service (SaaS)"], answer: 1,
     miss: "Separate the team's need to build its own application from its wish not to operate the underlying platform.",
     why: "Platform as a Service (PaaS) lets the team deploy its application while the provider manages the operating system, runtime, and infrastructure.",
-    modelReasoning: "The team owns application code, but does not want to manage servers or operating systems. That points to a managed application platform."
+    reasoningCriteria: [
+      { label: "Connects the team's own application code to its need to deploy it.", keywords: ["application code", "own application", "deploy its application"] },
+      { label: "Recognizes that it wants the provider to manage servers or the operating system.", keywords: ["manage servers", "operating system", "managed application platform"] }
+    ],
+    exampleReasoning: "The team owns application code, but does not want to manage servers or operating systems. That points to a managed application platform."
   },
   {
     id: "s2", concept: "Service models", text: "A company must run an older program that needs a specific operating-system version and custom machine settings.",
     options: ["Infrastructure as a Service (IaaS)", "Platform as a Service (PaaS)", "Software as a Service (SaaS)"], answer: 0,
     miss: "The key requirement is control over the virtual machine's operating system.",
     why: "Infrastructure as a Service (IaaS) provides virtual machines that the company can configure and maintain. It also means the company takes on more operating work.",
-    modelReasoning: "The specific operating-system version and machine settings require virtual-machine control. IaaS provides that control."
+    reasoningCriteria: [
+      { label: "Identifies the need for a specific operating system or machine-level settings.", keywords: ["operating system version", "machine settings", "virtual machine control"] },
+      { label: "Connects that control to IaaS or virtual machines.", keywords: ["iaas", "virtual machine", "virtual machine control"] }
+    ],
+    exampleReasoning: "The specific operating-system version and machine settings require virtual-machine control. IaaS provides that control."
   },
   {
     id: "s3", concept: "Service models", text: "A community organization needs hosted email and shared calendars. It wants to configure users but not build or maintain the software.",
     options: ["Infrastructure as a Service (IaaS)", "Platform as a Service (PaaS)", "Software as a Service (SaaS)"], answer: 2,
     miss: "They want to use a finished application rather than deploy their own code.",
     why: "Software as a Service (SaaS) provides ready-to-use software operated by the provider. The organization still manages users, settings, and its information.",
-    modelReasoning: "The organization wants finished email and calendar software, not to build an application or manage its servers. That is SaaS."
+    reasoningCriteria: [
+      { label: "Recognizes that the organization wants to use finished, hosted software.", keywords: ["finished email", "finished software", "hosted email", "ready to use"] },
+      { label: "Connects using a finished application rather than building it to SaaS.", keywords: ["saas", "not to build", "finished application"] }
+    ],
+    exampleReasoning: "The organization wants finished email and calendar software, not to build an application or manage its servers. That is SaaS."
   },
   {
     id: "s4", concept: "Deployment models", text: "A bank has a dedicated private cloud for one system and connects it to public-cloud services used by another part of the business.",
     options: ["Public cloud", "Private cloud", "Hybrid cloud", "Multi-cloud only"], answer: 2,
     miss: "Look for the combination and connection of private and public environments.",
     why: "Hybrid cloud combines private and public environments. Multi-cloud refers to using multiple providers and does not necessarily include a private cloud.",
-    modelReasoning: "The bank connects a private environment with public-cloud services. The private-plus-public combination is the defining hybrid-cloud clue."
+    reasoningCriteria: [
+      { label: "Identifies the private-cloud environment.", keywords: ["private cloud", "private environment"] },
+      { label: "Identifies the connected public-cloud services.", keywords: ["public cloud", "public-cloud services", "public environment"] },
+      { label: "Connects the combination of private and public environments to hybrid cloud.", keywords: ["hybrid cloud", "private plus public", "private and public"] }
+    ],
+    exampleReasoning: "The bank connects a private environment with public-cloud services. The private-plus-public combination is the defining hybrid-cloud clue."
   },
   {
     id: "s5", concept: "Deployment models", text: "A retailer uses two different public-cloud providers for separate services. It has no private cloud.",
     options: ["Public cloud only", "Private cloud", "Hybrid cloud", "Multi-cloud"], answer: 3,
     miss: "The clue is the use of more than one provider, with no private environment.",
     why: "Using services from multiple providers is multi-cloud. Hybrid cloud specifically combines private and public environments.",
-    modelReasoning: "The retailer uses two providers and has no private environment. Multiple providers indicate multi-cloud, not hybrid cloud."
+    reasoningCriteria: [
+      { label: "Identifies that the retailer uses multiple cloud providers.", keywords: ["two providers", "multiple providers", "more than one provider"] },
+      { label: "Distinguishes multi-cloud from hybrid cloud by noting there is no private environment.", keywords: ["no private", "not hybrid", "multi cloud"] }
+    ],
+    exampleReasoning: "The retailer uses two providers and has no private environment. Multiple providers indicate multi-cloud, not hybrid cloud."
   },
   {
     id: "s6", concept: "Cloud fundamentals", text: "A research team wants to experiment this afternoon without buying hardware. It can increase or reduce its computing capacity as its experiment changes.",
     options: ["Cloud computing", "Private cloud is required", "Software as a Service (SaaS) only", "A fixed-capacity server room"], answer: 0,
     miss: "Look for on-demand access and flexible capacity without an upfront hardware purchase.",
     why: "Cloud services can provide on-demand resources that teams can scale to fit changing workloads.",
-    modelReasoning: "The team can provision resources without buying hardware and adjust capacity as needed. Those are cloud-computing characteristics."
+    reasoningCriteria: [
+      { label: "Recognizes that resources can be provisioned without buying hardware.", keywords: ["without buying hardware", "no hardware purchase", "provision resources"] },
+      { label: "Identifies flexible capacity that can change with demand.", keywords: ["adjust capacity", "flexible capacity", "scale", "increase or reduce"] }
+    ],
+    exampleReasoning: "The team can provision resources without buying hardware and adjust capacity as needed. Those are cloud-computing characteristics."
   },
   {
     id: "s7", concept: "Shared responsibility", text: "A department subscribes to a cloud document application. Which task should it still plan to do?",
     options: ["Patch the provider's application servers", "Manage employee accounts and document access", "Maintain the provider's storage hardware", "Install the provider's operating system updates"], answer: 1,
     miss: "Even when the vendor operates the application, the customer remains responsible for its users and access choices.",
     why: "With SaaS, the provider manages the application and infrastructure, but the department still manages its users, access, and information.",
-    modelReasoning: "The provider runs the document application, but the department decides who can sign in and access its documents."
+    reasoningCriteria: [
+      { label: "Recognizes that the provider operates the document application.", keywords: ["provider runs", "provider operates", "saas"] },
+      { label: "Identifies the department's responsibility for accounts or document access.", keywords: ["employee accounts", "manage users", "document access", "access its documents"] }
+    ],
+    exampleReasoning: "The provider runs the document application, but the department decides who can sign in and access its documents."
   },
   {
     id: "s8", concept: "Cloud decisions", text: "A startup is comparing cloud options. Its monthly bill is growing because test machines remain on after experiments finish.",
     options: ["Move every workload to a private cloud immediately", "Review usage and shut down resources that are no longer needed", "Assume the provider will stop billing automatically", "Switch from Platform as a Service (PaaS) to Software as a Service (SaaS) regardless of requirements"], answer: 1,
     miss: "The problem is unused capacity, so start by examining resource usage and lifecycle.",
     why: "Cloud usage is often metered. Reviewing resources, budgets, and alerts helps control costs; changing deployment models without assessing requirements may not solve the issue.",
-    modelReasoning: "The clue is that test machines remain on after use. Reviewing usage and shutting them down addresses the unnecessary cost."
+    reasoningCriteria: [
+      { label: "Connects the growing bill to test machines left running after use.", keywords: ["test machines remain on", "machines left on", "unused resources", "unnecessary cost"] },
+      { label: "Suggests reviewing usage or shutting down resources that are no longer needed.", keywords: ["reviewing usage", "shutting them down", "shut down resources", "turn off resources"] }
+    ],
+    exampleReasoning: "The clue is that test machines remain on after use. Reviewing usage and shutting them down addresses the unnecessary cost."
   }
 ];
 

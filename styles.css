@@ -196,6 +196,11 @@ main{max-width:1180px;padding:1.4rem 1.25rem 4rem}
 .journey-step small{grid-column:2;color:var(--prov);font-size:.68rem;font-weight:700}
 .reason-feedback{margin:.55rem 0 0;padding:.55rem .7rem;border-left:3px solid currentColor;background:rgba(255,255,255,.55)}
 .reason-feedback p{margin:.2rem 0}
+.reasoning-criteria{margin:.65rem 0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.reasoning-criteria ul,.reason-feedback ul{margin:.35rem 0;padding-left:1.3rem}
+.reason-feedback li{margin:.25rem 0}
+.reason-feedback .criterion-matched b{color:var(--ok)}
+.reason-feedback .criterion-missing b{color:#795514}
 .explorer [role=tabpanel]:focus-visible{outline-offset:3px}
 .lesson h2[id]{scroll-margin-top:1rem}
 .source-note{margin:1rem 0;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.78)}

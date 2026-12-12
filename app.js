@@ -188,15 +188,30 @@ function mcq(el, id, q, saved, cb, opts = {}) {
   const name = `q-${id}`;
   el.innerHTML = `<fieldset><legend>${esc(q.q || q.text)}</legend>${q.options.map((o, i) =>
     `<label class="opt"><input type="radio" name="${name}" value="${i}" ${saved && saved.choice === i ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</fieldset>
-    ${opts.reason ? `<label class="reason">Which clue in the scenario decided it? <span class="hint">(explain in at least four words)</span><textarea rows="2" aria-describedby="reason-help-${id}">${esc(saved?.reasoning || "")}</textarea><span class="hint" id="reason-help-${id}">Your reasoning is saved with this scenario answer.</span></label>` : ""}
+    ${opts.reason ? `<div class="reasoning-criteria"><b>Use these criteria to explain your choice:</b><ul>${(q.reasoningCriteria || []).map(c => `<li>${esc(c.label)}</li>`).join("")}</ul></div>
+    <label class="reason">Which clue in the scenario decided it? <span class="hint">(explain in at least four words)</span><textarea rows="2" aria-describedby="reason-help-${id}">${esc(saved?.reasoning || "")}</textarea><span class="hint" id="reason-help-${id}">Your response is checked for keyword cues against these criteria. Different wording may not be recognized.</span></label>` : ""}
     <button class="btn">${saved ? "Check again" : "Check answer"}</button><div class="fb" aria-live="polite"></div>`;
   const fb = el.querySelector(".fb");
+  const normalizeReasoning = text => ` ${String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
   const show = (c, correct, reason = "") => {
     fb.className = "fb " + (correct ? "ok" : "bad");
+    let reasoningFeedback = "";
+    if (opts.reason) {
+      const normalizedReason = normalizeReasoning(reason);
+      const reviewed = (q.reasoningCriteria || []).map(criterion => ({
+        ...criterion,
+        matched: criterion.keywords.some(keyword => normalizedReason.includes(normalizeReasoning(keyword)))
+      }));
+      const matched = reviewed.filter(criterion => criterion.matched).length;
+      reasoningFeedback = `<section class="reason-feedback"><p><b>Reasoning check: ${matched} of ${reviewed.length} criteria matched</b></p>
+        <ul aria-label="Reasoning criteria results">${reviewed.map(criterion => `<li class="${criterion.matched ? "criterion-matched" : "criterion-missing"}"><span aria-hidden="true">${criterion.matched ? "✓" : "○"}</span> ${esc(criterion.label)} <b>${criterion.matched ? "Found" : "Review"}</b></li>`).join("")}</ul>
+        <p class="hint">This local check looks for keyword cues; it does not judge meaning or use AI. Different wording may not be recognized.</p>
+        <p><b>Example reasoning:</b> ${esc(q.exampleReasoning || q.why)}</p></section>`;
+    }
     fb.innerHTML = (correct
       ? `<b>Correct.</b> ${esc(q.options[q.answer])} is the best answer. <b>Why:</b> ${esc(q.why)}`
       : `<b>Not quite.</b> You chose ${esc(q.options[c])}. ${esc(q.miss || "")} The best answer is ${esc(q.options[q.answer])}. <b>Why:</b> ${esc(q.why)}`)
-      + (opts.reason ? `<p><b>Your reasoning:</b> ${esc(reason || "No reasoning entered.")}</p><p><b>Model reasoning:</b> ${esc(q.modelReasoning || q.why)}</p>` : "");
+      + (opts.reason ? `<p><b>Your reasoning:</b> ${esc(reason || "No reasoning entered.")}</p>${reasoningFeedback}` : "");
   };
   if (saved) show(saved.choice, saved.choice === q.answer, saved.reasoning || "");
   el.querySelector("button").addEventListener("click", async e => {
