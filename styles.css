@@ -199,6 +199,8 @@ main{max-width:1180px;padding:1.4rem 1.25rem 4rem}
 .reasoning-criteria{margin:.65rem 0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:#fff}
 .reasoning-criteria ul,.reason-feedback ul{margin:.35rem 0;padding-left:1.3rem}
 .reason-feedback li{margin:.25rem 0}
+.reason-feedback .reasoning-check{display:flex;align-items:flex-start;gap:.45rem;margin:0;font-weight:400}
+.reason-feedback .reasoning-check input{flex:0 0 auto;width:auto;margin:.2rem 0 0;accent-color:var(--prov)}
 .reason-feedback .criterion-matched b{color:var(--ok)}
 .reason-feedback .criterion-missing b{color:#795514}
 .explorer [role=tabpanel]:focus-visible{outline-offset:3px}

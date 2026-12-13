@@ -7,6 +7,10 @@ import { STACK, PRETEST_QUIZ, POSTTEST_QUIZ, QUIZ_PAIRS, QUIZ_VERSION, LESSONS, 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const blank = () => ({ pretest: null, posttest: null, lessons: {}, scenarios: {}, reflection: null });
+const SCENARIO_REASONING_CRITERIA = [
+  { label: "Evidence from the situation", question: "Did you point to a specific detail in the scenario?" },
+  { label: "Link to the concept", question: "Did you connect that detail to your selected option and say why it fits?" }
+];
 const merge = (a, b) => { for (const k in b) { const v = b[k]; a[k] = v && typeof v === "object" && !Array.isArray(v) ? merge(a[k] && typeof a[k] === "object" ? a[k] : {}, v) : v; } return a; };
 
 let app, auth, db, user = null, data = blank(), isAdmin = false, quizAttempts = [];
@@ -188,24 +192,27 @@ function mcq(el, id, q, saved, cb, opts = {}) {
   const name = `q-${id}`;
   el.innerHTML = `<fieldset><legend>${esc(q.q || q.text)}</legend>${q.options.map((o, i) =>
     `<label class="opt"><input type="radio" name="${name}" value="${i}" ${saved && saved.choice === i ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</fieldset>
-    ${opts.reason ? `<div class="reasoning-criteria"><b>Use these criteria to explain your choice:</b><ul>${(q.reasoningCriteria || []).map(c => `<li>${esc(c.label)}</li>`).join("")}</ul></div>
-    <label class="reason">Which clue in the scenario decided it? <span class="hint">(explain in at least four words)</span><textarea rows="2" aria-describedby="reason-help-${id}">${esc(saved?.reasoning || "")}</textarea><span class="hint" id="reason-help-${id}">Your response is checked for keyword cues against these criteria. Different wording may not be recognized.</span></label>` : ""}
+    ${opts.reason ? `<div class="reasoning-criteria"><b>Use the same two criteria for every scenario:</b><ol>${SCENARIO_REASONING_CRITERIA.map((criterion, index) => `<li><b>${esc(criterion.label)}:</b> ${esc(criterion.question)}</li>`).join("")}</ol></div>
+    <label class="reason">Which clue in the scenario decided it? <span class="hint">(explain in at least four words)</span><textarea rows="2" aria-describedby="reason-help-${id}">${esc(saved?.reasoning || "")}</textarea><span class="hint" id="reason-help-${id}">After you check your answer, your response gets a 0–2 keyword-cue score against these criteria.</span></label>` : ""}
     <button class="btn">${saved ? "Check again" : "Check answer"}</button><div class="fb" aria-live="polite"></div>`;
   const fb = el.querySelector(".fb");
   const normalizeReasoning = text => ` ${String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+  const hasCue = (text, cues) => cues.some(cue => text.includes(normalizeReasoning(cue)));
+  const reasoningLinks = ["because", "so", "since", "therefore", "thus", "which means", "that means", "which is why", "as a result", "allows", "lets", "provides", "requires", "helps", "gives", "supports", "handles", "addresses", "combines", "indicates", "stops"];
   const show = (c, correct, reason = "") => {
     fb.className = "fb " + (correct ? "ok" : "bad");
     let reasoningFeedback = "";
     if (opts.reason) {
       const normalizedReason = normalizeReasoning(reason);
-      const reviewed = (q.reasoningCriteria || []).map(criterion => ({
-        ...criterion,
-        matched: criterion.keywords.some(keyword => normalizedReason.includes(normalizeReasoning(keyword)))
-      }));
-      const matched = reviewed.filter(criterion => criterion.matched).length;
-      reasoningFeedback = `<section class="reason-feedback"><p><b>Reasoning check: ${matched} of ${reviewed.length} criteria matched</b></p>
-        <ul aria-label="Reasoning criteria results">${reviewed.map(criterion => `<li class="${criterion.matched ? "criterion-matched" : "criterion-missing"}"><span aria-hidden="true">${criterion.matched ? "✓" : "○"}</span> ${esc(criterion.label)} <b>${criterion.matched ? "Found" : "Review"}</b></li>`).join("")}</ul>
-        <p class="hint">This local check looks for keyword cues; it does not judge meaning or use AI. Different wording may not be recognized.</p>
+      const evidenceMet = hasCue(normalizedReason, q.reasoningEvidence || []);
+      const results = [
+        evidenceMet,
+        evidenceMet && hasCue(normalizedReason, q.reasoningOptionKeywords?.[c] || []) && hasCue(normalizedReason, reasoningLinks)
+      ];
+      const matched = results.filter(Boolean).length;
+      reasoningFeedback = `<section class="reason-feedback"><p><b>Reasoning score: ${matched}/2 criteria met</b></p>
+        <ol aria-label="Reasoning criteria results">${results.map((met, index) => `<li class="${met ? "criterion-matched" : "criterion-missing"}"><label class="reasoning-check"><input type="checkbox" disabled ${met ? "checked" : ""}><span><b>${esc(SCENARIO_REASONING_CRITERIA[index].label)}:</b> ${met ? "Met" : "Not met yet"} — ${esc(SCENARIO_REASONING_CRITERIA[index].question)}</span></label></li>`).join("")}</ol>
+        <p class="hint">This local score checks scenario-detail words, your selected option, and reasoning-link words. It cannot judge meaning or use AI; different wording may not be recognized.</p>
         <p><b>Example reasoning:</b> ${esc(q.exampleReasoning || q.why)}</p></section>`;
     }
     fb.innerHTML = (correct
